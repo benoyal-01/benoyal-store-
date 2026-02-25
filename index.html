@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Zentron Studio - Premium Dropshipping Experience</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r161/three.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; overflow-x: hidden; }
+    body { 
+      font-family: 'Inter', sans-serif; 
+      background: #0a0a0a; 
+      color: #fff; 
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* Navigation */
+    .navbar {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+      backdrop-filter: blur(20px); background: rgba(10,10,10,0.9);
+      padding: 1rem 5%; transition: all 0.3s ease;
+    }
+    .nav-container { max-width: 1400px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; }
+    .logo { font-size: 1.8rem; font-weight: 900; background: linear-gradient(135deg, #ff6b6b, #4ecdc4); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .nav-links { display: flex; gap: 2rem; list-style: none; }
+    .nav-links a { color: #fff; text-decoration: none; font-weight: 500; position: relative; transition: all 0.3s; }
+    .nav-links a::after { content: ''; position: absolute; bottom: -5px; left: 0; width: 0; height: 2px; background: linear-gradient(135deg, #ff6b6b, #4ecdc4); transition: width 0.3s; }
+    .nav-links a:hover::after { width: 100%; }
+    .search-cart { display: flex; gap: 1rem; align-items: center; }
+    .search-box { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); border-radius: 25px; padding: 0.5rem 1rem; color: #fff; backdrop-filter: blur(10px); }
+    .search-box::placeholder { color: rgba(255,255,255,0.7); }
+    .cart-icon { font-size: 1.5rem; color: #fff; cursor: pointer; position: relative; }
+
+    /* 3D Canvas */
+    #hero-canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100vh; z-index: -1; }
+
+    /* Hero Section */
+    .hero { height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; position: relative; }
+    .hero h1 { 
+      font-size: clamp(3rem, 8vw, 8rem); font-weight: 900; 
+      background: linear-gradient(135deg, #ff6b6b, #4ecdc4, #45b7d1, #f9ca24); 
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; 
+      background-clip: text; animation: gradientShift 4s ease infinite;
+      margin-bottom: 1rem;
+    }
+    @keyframes gradientShift {
+      0%, 100% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+    }
+    .hero-subtitle { font-size: clamp(1.2rem, 3vw, 2rem); max-width: 600px; margin: 0 auto 3rem; opacity: 0.9; }
+    .cta-buttons { display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center; }
+    .btn-primary, .btn-secondary { padding: 1rem 2.5rem; border-radius: 50px; font-weight: 600; text-decoration: none; transition: all 0.3s; border: none; cursor: pointer; font-size: 1.1rem; }
+    .btn-primary { background: linear-gradient(135deg, #ff6b6b, #4ecdc4); color: white; box-shadow: 0 10px 30px rgba(255,107,107,0.4); }
+    .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 20px 40px rgba(255,107,107,0.6); }
+    .btn-secondary { background: rgba(255,255,255,0.1); color: #fff; backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.3); }
+
+    /* Sections */
+    .section { padding: 120px 5%; max-width: 1400px; margin: 0 auto; }
+    .section-title { font-size: clamp(2.5rem, 5vw, 4rem); text-align: center; margin-bottom: 4rem; font-weight: 900; background: linear-gradient(135deg, #fff, #ccc); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+    /* Products Grid */
+    .products-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 2rem; }
+    .product-card { 
+      background: rgba(255,255,255,0.05); border-radius: 24px; padding: 2rem; 
+      backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.1);
+      transition: all 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      position: relative; overflow: hidden;
+    }
+    .product-card::before {
+      content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%; 
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+      transition: left 0.5s;
+    }
+    .product-card:hover::before { left: 100%; }
+    .product-image { height: 250px; border-radius: 16px; margin-bottom: 1.5rem; position: relative; overflow: hidden; }
+    .product-image img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s; }
+    .product-card:hover .product-image img { transform: scale(1.1); }
+    .product-title { font-size: 1.5rem; font-weight: 700; margin-bottom: 0.5rem; }
+    .product-price { font-size: 1.8rem; font-weight: 900; color: #4ecdc4; margin-bottom: 1rem; }
+    .product-rating { display: flex; gap: 0.2rem; margin-bottom: 1rem; }
+    .product-reviews { font-size: 0.9rem; opacity: 0.8; margin-bottom: 1.5rem; max-height: 100px; overflow-y: auto; }
+
+    /* Floating Cart */
+    .floating-cart { 
+      position: fixed; top: 120px; right: 5%; width: 380px; background: rgba(20,20,20,0.95); 
+      backdrop-filter: blur(30px); border-radius: 24px; padding: 2rem; z-index: 999;
+      border: 1px solid rgba(255,255,255,0.1); max-height: 60vh; overflow-y: auto;
+    }
+    .cart-item { display: flex; gap: 1rem; padding: 1rem 0; border-bottom: 1px solid rgba(255,255,255,0.1); }
+    .cart-item:last-child { border-bottom: none; }
+    .cart-item img { width: 60px; height: 60px; border-radius: 12px; object-fit: cover; }
+    .cart-total { font-size: 1.5rem; font-weight: 700; text-align: center; margin: 1.5rem 0; color: #4ecdc4; }
+
+    /* Stats Section */
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 2rem; margin: 4rem 0; }
+    .stat-item { text-align: center; padding: 2rem; }
+    .stat-number { font-size: 3.5rem; font-weight: 900; background: linear-gradient(135deg, #ff6b6b, #4ecdc4); -webkit-background-clip: text; -webkit-text-fill-color: transparent; display: block; }
+    .stat-label { font-size: 1.1rem; opacity: 0.8; margin-top: 0.5rem; }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .navbar { padding: 1rem 5%; }
+      .nav-links { display: none; }
+      .floating-cart { right: 2%; width: calc(100vw - 4rem); max-height: 50vh; }
+      .section { padding: 80px 5%; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Navigation -->
+  <nav class="navbar" id="navbar">
+    <div class="nav-container">
+      <div class="logo">Zentron Studio</div>
+      <ul class="nav-links">
+        <li><a href="#home">Home</a></li>
+        <li><a href="#products">Products</a></li>
+        <li><a href="#about">About</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+      <div class="search-cart">
+        <input type="text" class="search-box" id="searchInput" placeholder="🔍 Search products...">
+        <i class="fas fa-shopping-cart cart-icon" id="cartToggle"></i>
+      </div>
+    </div>
+  </nav>
+
+  <!-- 3D Canvas -->
+  <canvas id="hero-canvas"></canvas>
+
+  <!-- Hero Section -->
+  <section id="home" class="hero">
+    <h1 class="hero-title">Zentron Studio</h1>
+    <p class="hero-subtitle">Premium dropshipping experience with cutting-edge 3D animations. Fast delivery across India via Juugnu & DropDash.</p>
+    <div class="cta-buttons">
+      <a href="#products" class="btn-primary">Shop Collection</a>
+      <a href="#about" class="btn-secondary">Learn More</a>
+    </div>
+    <div class="scroll-indicator">
+      <i class="fas fa-chevron-down" style="font-size: 2rem; opacity: 0.7; animation: bounce 2s infinite;"></i>
+    </div>
+  </section>
+
+  <!-- Stats Section -->
+  <section class="section">
+    <div class="stats-grid">
+      <div class="stat-item">
+        <span class="stat-number" data-count="10000">0</span>
+        <div class="stat-label">Happy Customers</div>
+      </div>
+      <div class="stat-item">
+        <span class="stat-number" data-count="500">0</span>
+        <div class="stat-label">Premium Products</div>
+      </div>
+      <div class="stat-item">
+        <span class="stat-item">
+          <span class="stat-number" data-count="24">0</span>
+          <div class="stat-label">Hour Delivery</div>
+        </div>
+      </div>
+      <div class="stat-item">
+        <span class="stat-number" data-count="99">0</span>
+        <div class="stat-label">% Satisfaction</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Products Section -->
+  <section id="products" class="section">
+    <h2 class="section-title">Featured Collection</h2>
+    <div class="products-grid" id="productsGrid">
+      <!-- Products will be populated by JavaScript -->
+    </div>
+  </section>
+
+  <!-- Floating Cart -->
+  <div class="floating-cart" id="floatingCart">
+    <h3><i class="fas fa-shopping-cart"></i> Shopping Cart</h3>
+    <div id="cartItems"></div>
+    <div class="cart-total" id="cartTotal">$0.00</div>
+    <button class="btn-primary" style="width: 100%;" onclick="checkout()">Proceed to Checkout</button>
+  </div>
+
+  <script>
+    // Register GSAP ScrollTrigger
+    gsap.registerPlugin(ScrollTrigger);
+
+    // Enhanced 3D Scene with Multiple Effects
+    let scene, camera, renderer, stars1, stars2, stars3, heroGroup;
+    function init3D() {
+      // Scene setup
+      scene = new THREE.Scene();
+      camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 3000);
+      renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('hero-canvas'), alpha: true, antialias: true });
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      
+      // Layer 1: Fast moving stars
+      stars1 = createStarField(0x8888ff, 8000, 4, 0.02);
+      // Layer 2: Medium stars
+      stars2 = createStarField(0x4ecdc4, 5000, 2, 0.01);
+      // Layer 3: Slow large stars
+      stars3 = createStarField(0xffffff, 2000, 8, 0.005);
+      
+      heroGroup = new THREE.Group();
+      heroGroup.add(stars1, stars2, stars3);
+      scene.add(heroGroup);
+      
+      camera.position.z = 150;
+      
+      // Mouse movement parallax
+      document.addEventListener('mousemove', onMouseMove);
+      
+      animate();
+    }
+    
+    function createStarField(color, count, size, speed) {
+      const geometry = new THREE.BufferGeometry();
+      const vertices = new Float32Array(count * 3);
+      
+      for (let i = 0; i < count * 3; i += 3) {
+        vertices[i] = (Math.random() - 0.5) * 4000;
+        vertices[i + 1] = (Math.random() - 0.5) * 4000;
+        vertices[i + 2] = (Math.random() - 0.5) * 4000;
+      }
+      
+      geometry.setAttribute('position', new THREE.BufferAttribute(vertices, 3));
+      const material = new THREE.PointsMaterial({ 
+        color, size, transparent: true, opacity: 0.8 
+      });
+      return new THREE.Points(geometry, material);
+    }
+    
+    let mouseX = 0, mouseY = 0;
+    function onMouseMove(event) {
+      mouseX = (event.clientX / window.innerWidth) * 2 - 1;
+      mouseY = -(event.clientY / window.innerHeight) * 2 + 1;
+    }
+    
+    function animate() {
+      requestAnimationFrame(animate);
+      
+      // Rotate starfields at different speeds
+      stars1.rotation.y += 0.0008;
+      stars2.rotation.y += 0.0004;
+      stars3.rotation.y += 0.0002;
+      
+      // Mouse parallax
+      heroGroup.rotation.y = mouseX * 0.1;
+      heroGroup.rotation.x = mouseY * 0.1;
+      
+      renderer.render(scene, camera);
+    }
+    
+    // Premium Products Data
+    const products = [
+      {
+        id: 1, name: 'AI Video Generator Pro', price: 149, image: '🎥',
+        rating: 4.9, reviews: ['"Transformed my YouTube game!"', '"Perfect for dropshipping automation"'],
+        desc: 'Studio-quality AI video generation with n8n integration'
+      },
+      {
+        id: 2, name: 'Physics Learning 3D Kit', price: 79, image: '🔬',
+        rating: 4.8, reviews: ['"Kepler’s laws explained perfectly"', '"Best for IIT prep"'],
+        desc: 'Interactive 3D orbital mechanics simulator'
+      },
+      {
+        id: 3, name: 'n8n Automation Suite', price: 199, image: '⚙️',
+        rating: 5.0, reviews: ['"Saved 20 hours/week"', '"Enterprise-grade automation"'],
+        desc: 'Complete workflow automation for dropshipping'
+      },
+      {
+        id: 4, name: 'Premium Mockup Generator', price: 89, image: '🖼️',
+        rating: 4.7, reviews: ['"Studio quality mockups"', '"Perfect for ads"'],
+        desc: '4K product mockups with AI backgrounds'
+      },
+      {
+        id: 5, name: 'Voice Synthesis Studio', price: 129, image: '🎙️',
+        rating: 4.9, reviews: ['"ElevenLabs quality"', '"Perfect YouTube voiceovers"'],
+        desc: 'Neural voice synthesis with emotion control'
+      },
+      {
+        id: 6, name: '3D Product Visualizer', price: 299, image: '🌀',
+        rating: 5.0, reviews: ['"Game-changing for e-commerce"', '"Converts visitors instantly"'],
+        desc: 'Interactive 360° product viewer'
+      }
+    ];
+    
+    let cart = [];
+    
+    // Initialize
+    document.addEventListener('DOMContentLoaded', function() {
+      init3D();
+      renderProducts();
+      setupAnimations();
+      setupEventListeners();
+      animateCounter();
+    });
+    
+    // Render Products
+    function renderProducts(filter = '') {
+      const grid = document.getElementById('productsGrid');
+      const filtered = products.filter(p => 
+        p.name.toLowerCase().includes(filter.toLowerCase())
+      );
+      
+      grid.innerHTML = filtered.map(product => `
+        <div class="product-card" data-product-id="${product.id}">
+          <div class="product-image">
+            <span style="font-size: 5rem; display: flex; align-items: center; justify-content: center; height: 100%;">${product.image}</span>
+          </div>
+          <h3 class="product-title">${product.name}</h3>
+          <div class="product-price">${product.price.toLocaleString()}</div>
+          <div class="product-rating">
+            ${'★'.repeat(Math.floor(product.rating))}${'☆'.repeat(5-Math.floor(product.rating))}
+            <span style="font-size: 0.9rem; opacity: 0.7;">(${product.rating})</span>
+          </div>
+          <p style="margin-bottom: 1rem; opacity: 0.8;">${product.desc}</p>
+          <div class="product-reviews">${product.reviews.map(r => `<div>"${r}"</div>`).join('')}</div>
+          <button class="btn-primary add-to-cart-btn" onclick="addToCart(${product.id})">
+            <i class="fas fa-cart-plus"></i> Add to Cart - $${product.price}
+          </button>
+        </div>
+      `).join('');
+    }
+    
+    // Cart Functions
+    function addToCart(id) {
+      const product = products.find(p => p.id === id);
+      cart.push({...product, qty: 1});
+      updateCart();
+      gsap.to('#floatingCart', { scale: 1.05, duration: 0.2, yoyo: true, repeat: 1 });
+    }
+    
+    function updateCart() {
+      const cartEl = document.getElementById('cartItems');
+      const totalEl = document.getElementById('cartTotal');
+      
+      cartEl.innerHTML = cart.map((item, index) => `
+        <div class="cart-item">
+          <span style="font-size: 2rem;">${item.image}</span>
+          <div style="flex: 1;">
+            <div>${item.name}</div>
+            <div>$${item.price} x ${item.qty}</div>
+          </div>
+          <button onclick="removeFromCart(${index})" style="background: #ff6b6b; border: none; color: white; padding: 0.5rem 1rem; border-radius: 20px; cursor: pointer;">
+            Remove
+          </button>
+        </div>
+      `).join('');
+      
+      const total = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+      totalEl.textContent = `Total: $${total.toLocaleString()}`;
+      
+      document.querySelector('.cart-icon').setAttribute('data-count', cart.length);
+    }
+    
+    function removeFromCart(index) {
+      cart.splice(index, 1);
+      updateCart();
+    }
+    
+    function checkout() {
+      if (cart.length === 0) return alert('Cart is empty!');
+      const total = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+      alert(`Proceeding to checkout with ${cart.length} items totaling $${total}! (Demo mode)`);
+    }
+    
+    // Event Listeners
+    function setupEventListeners() {
+      document.getElementById('searchInput').addEventListener('input', (e) => {
+        renderProducts(e.target.value);
+      });
+      
+      document.getElementById('cartToggle').addEventListener('click', () => {
+        const cart = document.getElementById('floatingCart');
+        cart.style.display = cart.style.display === 'none' ? 'block' : 'none';
+      });
+      
+      // Navbar scroll effect
+      window.addEventListener('scroll', () => {
+        const navbar = document.getElementById('navbar');
+        if (window.scrollY > 100) {
+          navbar.style.background = 'rgba(10,10,10,0.95)';
+        } else {
+          navbar.style.background = 'rgba(10,10,10,0.9)';
+        }
+      });
+    }
+    
+    // GSAP Scroll Animations
+    function setupAnimations() {
+      // Hero animations
+      gsap.from('.hero-title', { opacity: 0, y: 100, duration: 1.5, ease: 'power3.out' });
+      gsap.from('.hero-subtitle', { opacity: 0, y: 50, duration: 1.5, delay: 0.3, ease: 'power2.out' });
+      gsap.from('.cta-buttons', { opacity: 0, y: 30, duration: 1, delay: 0.6, ease: 'power2.out' });
+      
+      // Products stagger animation
+      gsap.from('.product-card', {
+        opacity: 0, y: 80, scale: 0.9, duration: 1, stagger: 0.2,
+        scrollTrigger: { trigger: '#products', start: 'top 85%' }
+      });
+      
+      // Product card hover animations
+      document.querySelectorAll('.product-card').forEach((card, index) => {
+        card.addEventListener('mouseenter', () => {
+          gsap.to(card, { scale: 1.02, rotationY: 5, duration: 0.4 });
+        });
+        card.addEventListener('mouseleave', () => {
+          gsap.to(card, { scale: 1, rotationY: 0, duration: 0.4 });
+        });
+      });
+    }
+    
+    // Animated counters
+    function animateCounter() {
+      const counters = document.querySelectorAll('.stat-number');
+      counters.forEach(counter => {
+        const target = parseInt(counter.getAttribute('data-count'));
+        gsap.to(counter, {
+          innerHTML: target,
+          duration: 3,
+          scrollTrigger: {
+            trigger: counter,
+            start: 'top 80%',
+            onUpdate: self => {
+              const progress = Math.round(target * self.progress);
+              counter.innerHTML = progress.toLocaleString();
+            }
+          },
+          ease: 'power2.out',
+          snap: { innerHTML: 1 }
+        });
+      });
+    }
+    
+    // Resize handler
+    window.addEventListener('resize', () => {
+      if (camera && renderer) {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      }
+    });
+  </script>
+</body>
+</html>
